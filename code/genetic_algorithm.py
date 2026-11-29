@@ -137,48 +137,33 @@ def rws_selection(population, dec_best=0.6):
 
 
 
-def single_generation(pop, target, dec_best=0.6, m=0.01, h=1, g=9.81, dec_elite=0.05):
-    pop = sortby_fitness(pop,target,h,g)
-    selected = rws_selection(pop, dec_best)
-
-    return
-
-
-
 
 def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_elite=0.05, m=0.01, h=1, g=9.81):
     individuals = gen_individuals(size)
-    current_gen = 1
+    current_gen = 0
     plateau = 0
 
     individuals = sortby_fitness(individuals,target,h,g)
     current_best = individuals[0]
 
 #generation loop
-    while(current_gen <= max_gen and plateau <= max_plateu):
+    data = {}
+    data[0] = individuals
+    
+    while(current_gen < max_gen and plateau < max_plateu):
         #individuals = sortby_fitness(individuals,target)
         selected = rws_selection(individuals,dec_best)
-
-
-
-        #perform crossovers and roll mutation
-        # children = []
-        # for i in range(len(selected)-1):
-        #     child = random_crossover(selected[i],selected[i+1])
-        #     mutation(child,m)
-        #     children.append(child)
-        #calculate fitness
 
         children = cross_until(selected, size, m, dec_elite)
 
         individuals = sortby_fitness(children,target,h,g)
-        print("LENGTH OF INDIVIDUALS", len(individuals))
         #new best?
         if(current_best.fitness >= individuals[0].fitness):
             plateau+=1
         else:
             current_best = individuals[0]
         current_gen+=1
+        data[current_gen] = individuals
         print("generation: ",current_gen," best fitness: ", current_best.fitness)
 
     if(plateau >= max_plateu):
@@ -187,7 +172,7 @@ def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_el
     print("\n-best individual-\nangle: ", Individual.get_angle(current_best),"\nspeed: ", Individual.get_speed(current_best),
           "\ndistance from target: ", (1/current_best.fitness)-1)
     
-    return current_best
+    return data, current_best
 
 
 
@@ -201,7 +186,7 @@ def cross_until(pop, final_size, m, dec_elite):
     count = len(new_pop)
 
 
-    while(count <= final_size - num_elite):
+    while(count != final_size):
         p1 = random.choice(pop)
         p2 = random.choice(pop)
         pair = p1,p2
@@ -222,42 +207,18 @@ def cross_until(pop, final_size, m, dec_elite):
 
     return new_pop
 
-
+def avg_fitness(generation):
+    sums = 0
+    for i in generation:
+        sums += i.fitness
+    return sums / len(generation)
 
 def main():
-    simulate_generations(100,30,40,10)
-    # individuals = gen_individuals(50)
-    # individuals = sortby_fitness(individuals,15)
-
-
-    
-
-    # sum_b = 0
-    # best = rws_selection(individuals)
-    # for i in best:
-    #     sum_b += i.fitness
-
-    # print("\nmutating the children...\n children:\n")
-    # childs = []
-    # num_mutation = 0
-    # for i in range(len(best)-1):
-    #     child = random_crossover(best[i],best[i+1])
-    #     num_mutation += mutation(child)
-    #     childs.append(child)
-    # print("mutations: ", num_mutation)
-    # childs = sortby_fitness(childs,15)
-    # best_c = rws_selection(childs)
-
-    # sum_c =0
-    # for i in best_c:
-    #     sum_c+=i.fitness
-
-    # c_av = sum_c/len(best_c)
-    # p_av = sum_b / len(best)
-
-    # print("\n\naverage parent fitness: ",p_av)
-    # print("average child fitness: ",c_av)
-
+    data, best = simulate_generations(100,250,40,10)
+    for gen in data:
+        print("gen: ", gen)
+        print("avg fitness:", avg_fitness(data[gen]))
+        
     return
 
 if __name__ == "__main__":
