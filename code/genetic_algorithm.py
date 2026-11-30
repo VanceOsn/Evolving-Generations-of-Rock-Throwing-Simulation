@@ -14,12 +14,13 @@ class Individual:
         self.speed = speed
         self.angle = angle
         self.fitness = 0
+        self.dist = 0
 
-    def get_speed(individual):
-        return individual.speed / math.pow(2,Individual.num_bits)*Individual.max_speed
+def get_speed(individual):
+    return individual.speed / math.pow(2,Individual.num_bits)*Individual.max_speed
 
-    def get_angle(individual):
-        return individual.angle / math.pow(2,Individual.num_bits)*Individual.max_angle
+def get_angle(individual):
+    return individual.angle / math.pow(2,Individual.num_bits)*Individual.max_angle
 
 
 
@@ -101,16 +102,16 @@ def random_crossover(p1,p2):
 #rates how fit an individual is, higher = less error/more fit
 def fitness(p1, target, h=1, g=9.81):
 
-    angle = Individual.get_angle(p1) * (math.pi/180) #convert to rad
-    vx = Individual.get_speed(p1) * math.cos(angle)
-    vy = Individual.get_speed(p1) * math.sin(angle)
+    angle = get_angle(p1) * (math.pi/180) #convert to rad
+    vx = get_speed(p1) * math.cos(angle)
+    vy = get_speed(p1) * math.sin(angle)
     
     f1 = (vx/g)
     f2 = (vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
     dist = f1*f2
           
     #dist = (vx / g)(vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
-    p1.distance = dist
+    p1.dist = dist
     delta = math.fabs(target - dist)
     fitness = 1 / (1 + delta)
     p1.fitness = fitness
@@ -169,7 +170,7 @@ def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_el
     if(plateau >= max_plateu):
         print("no improvement for ",plateau," generations")
 
-    print("\n-best individual-\nangle: ", Individual.get_angle(current_best),"\nspeed: ", Individual.get_speed(current_best),
+    print("\n-best individual-\nangle: ", get_angle(current_best),"\nspeed: ", get_speed(current_best),
           "\ndistance from target: ", (1/current_best.fitness)-1)
     
     return data, current_best
@@ -218,7 +219,8 @@ def main():
     for gen in data:
         print("gen: ", gen)
         print("avg fitness:", avg_fitness(data[gen]))
-        
+
+    print("\n best distance:",best.dist)
     return
 
 if __name__ == "__main__":
