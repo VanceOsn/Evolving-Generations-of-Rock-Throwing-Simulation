@@ -29,6 +29,8 @@ def trajectory(p1, t_interval, height=1, g=9.81):
         times.append(t)
         t += t_interval
         y = coords[1]
+    x_positions[-1] = p1.dist
+    y_positions[-1] = 0
 
     return x_positions, y_positions, times
 

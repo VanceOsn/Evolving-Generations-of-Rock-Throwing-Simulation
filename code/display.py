@@ -36,16 +36,25 @@ def plot_population(generation,key,target):
             continue
         plt.plot(x, y,color='gray', linestyle='-', linewidth=1.0)
 
-        
+    #best and median trajectories
     plt.plot(x_median,y_median,'r')
     plt.plot(x_best, y_best,color='g',linewidth=3.0)
+
+    #plot the target and x axis
     plt.axvline(target)
-    
+    plt.axhline(0,color='black')
+
+    #labels
     plt.xlabel("Horizontal Distance (m)")
     plt.ylabel("Height (m)")
     plt.title(f"Generation {key} Trajectories")
 
-    
+    #set the default bottom of the figure to be at x=0
+    ax = plt.gca()
+    ax.relim()
+    ax.autoscale_view()
+    ax.set_ylim(bottom=0)
+
     plt.grid(True)
     plt.show()
 
