@@ -6,28 +6,57 @@ import pygame
 import genetic_algorithm as genetic
 import physics
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 
 
-def plot_population(generation):
-    for p1 in generation:
-        x, y, times = physics.trajectory(p1, 0.1)
-        plt.plot(x, y)
+def plot_population(generation,key,target):
+    #variables to track stats during simulation
+    dist_sum = 0
+    
+    x_best = []
+    y_best = []
+    x_median = 0
+    y_median = 0
 
+# Starts strictly at y=0 and stops at y=15
+    for i in range(len(generation)):
+        x, y, times = physics.trajectory(generation[i], 0.1)
+        dist_sum += generation[i].dist
+
+        if i == 0:#plot later
+            x_best = x
+            y_best = y
+            continue
+
+        if(i == len(generation)//2):#plot later
+            x_median = x
+            y_median = y
+            continue
+        plt.plot(x, y,color='gray', linestyle='-', linewidth=1.0)
+
+        
+    plt.plot(x_median,y_median,'r')
+    plt.plot(x_best, y_best,color='g',linewidth=3.0)
+    plt.axvline(target)
+    
     plt.xlabel("Horizontal Distance (m)")
     plt.ylabel("Height (m)")
-    plt.title("Population Trajectories")
+    plt.title(f"Generation {key} Trajectories")
 
+    
     plt.grid(True)
     plt.show()
 
 
 def main():
-    dict = genetic.simulate_generations(100, 250, 50, 10)[0]
-    generation = dict[list(dict.keys())[-1]]
+    dict = genetic.simulate_generations(100, 250, 500, 50, 0.5, 0.05,0.05)[0]
 
-    plot_population(generation)
+    key = list(dict.keys())[-1]
+    generation = dict[key]
+
+    plot_population(generation,key,250)
     return
 
 if __name__ == "__main__":
