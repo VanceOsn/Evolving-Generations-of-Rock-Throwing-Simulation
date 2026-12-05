@@ -6,7 +6,7 @@ import pygame
 
 #Individual class, specifies max values of genomes and genome decoding methods
 class Individual: 
-    max_speed = 100 #m/s
+    max_speed = 65 #m/s
     max_angle = 90 #degrees
     num_bits = 10
 

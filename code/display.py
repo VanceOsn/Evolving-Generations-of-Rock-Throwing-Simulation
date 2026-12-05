@@ -48,6 +48,13 @@ def plot_population(generation,key,target, rws=True):
     plt.plot(x_median,y_median,'r',label='median monkey')
     plt.plot(x_best, y_best,color='g',linewidth=3.0,label='best monkey')
 
+    best_dist = generation[0].dist
+    average_dist = dist_sum/len(generation)
+    median_dist = median.dist
+    plt.axvline(average_dist,color='b', linestyle='--',linewidth=1.0,label='average distance')
+    plt.axvline(median_dist,color='r', linestyle='--',linewidth=1.0,label='median distance')
+    plt.axvline(best_dist,color='g', linestyle='--',linewidth=1.0,label='best distance')
+
     #plot the target and x axis
     plt.axvline(target)
     plt.axhline(0,color='black')
@@ -56,15 +63,15 @@ def plot_population(generation,key,target, rws=True):
     plt.xlabel("Horizontal Distance (m)")
     plt.ylabel("Height (m)")
     plt.title(f"Generation {key} Trajectories")
-    plt.legend(loc='upper right')
+    plt.legend(loc='upper left')
 
     #display stats
     fig = plt.gcf()
     fig.text(0.08, 0.96,
          
-         f"Best Distance: {generation[0].dist:.4f}   Best Fitness: {generation[0].fitness:.4f}\n"
-         f"Average Distance: {dist_sum/len(generation):.4f}   Average Fitness: {genetic.avg_fitness(generation):.4f}\n"
-         f"Median Distance: {median.dist:.4f}   Median Fitness: {median.fitness:.4f}",
+         f"Best Distance: {best_dist:.4f}   Best Fitness: {generation[0].fitness:.4f}\n"
+         f"Average Distance: {average_dist:.4f}   Average Fitness: {genetic.avg_fitness(generation):.4f}\n"
+         f"Median Distance: {median_dist:.4f}   Median Fitness: {median.fitness:.4f}",
          fontsize=11,
          verticalalignment='top',
          bbox=dict(facecolor='white', alpha=0.8))
@@ -85,12 +92,10 @@ def plot_population(generation,key,target, rws=True):
 
 
 def main():
-    target = 250
-    generations = genetic.simulate_generations(200, 250, 500, 15, 0.5, 0.03, 0.03)[0]
+    target = 200
+    generations = genetic.simulate_generations(150, target, 500, 15, 0.5, 0.03, 0.03)[0]
 
-    average_fit = []
     for key in generations:
-
         plot_population(generations[key], key, target)
 
     return
