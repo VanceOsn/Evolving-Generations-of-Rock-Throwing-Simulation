@@ -11,11 +11,13 @@ import matplotlib.pyplot as plt
 
 
 def plot_population(generation,key,target, rws=True):
+    plt.figure(figsize=(14, 9))
     #variables to track stats during simulation
     dist_sum = 0
     
     x_best = []
     y_best = []
+    median = None
     x_median = 0
     y_median = 0
 
@@ -36,6 +38,7 @@ def plot_population(generation,key,target, rws=True):
             continue
 
         if(i == len(generation)//2):#plot later
+            median = generation[i]
             x_median = x
             y_median = y
             continue
@@ -53,7 +56,20 @@ def plot_population(generation,key,target, rws=True):
     plt.xlabel("Horizontal Distance (m)")
     plt.ylabel("Height (m)")
     plt.title(f"Generation {key} Trajectories")
-    plt.legend()
+    plt.legend(loc='upper right')
+
+    #display stats
+    fig = plt.gcf()
+    fig.text(0.08, 0.96,
+         
+         f"Best Distance: {generation[0].dist:.4f}   Best Fitness: {generation[0].fitness:.4f}\n"
+         f"Average Distance: {dist_sum/len(generation):.4f}   Average Fitness: {genetic.avg_fitness(generation):.4f}\n"
+         f"Median Distance: {median.dist:.4f}   Median Fitness: {median.fitness:.4f}",
+         fontsize=11,
+         verticalalignment='top',
+         bbox=dict(facecolor='white', alpha=0.8))
+    fig.subplots_adjust(top=0.82)
+
 
     #set the default bottom of the figure to be at x=0
     ax = plt.gca()
@@ -62,12 +78,15 @@ def plot_population(generation,key,target, rws=True):
     ax.set_ylim(bottom=0)
 
     plt.grid(True)
+
+    mng = plt.get_current_fig_manager()
+    mng.window.state('zoomed')
     plt.show()
 
 
 def main():
     target = 250
-    generations = genetic.simulate_generations(100, 250, 500, 10)[0]
+    generations = genetic.simulate_generations(200, 250, 500, 15, 0.5, 0.03, 0.03)[0]
 
     average_fit = []
     for key in generations:
