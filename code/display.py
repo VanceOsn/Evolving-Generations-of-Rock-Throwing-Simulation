@@ -6,12 +6,11 @@ import pygame
 import genetic_algorithm as genetic
 import physics
 import matplotlib.pyplot as plt
-import numpy as np
 
 
 
 
-def plot_population(generation,key,target):
+def plot_population(generation,key,target, rws=True):
     #variables to track stats during simulation
     dist_sum = 0
     
@@ -20,6 +19,8 @@ def plot_population(generation,key,target):
     x_median = 0
     y_median = 0
 
+    if rws:
+        generation = genetic.rws_selection(generation)
 # Starts strictly at y=0 and stops at y=15
     for i in range(len(generation)):
         x, y, times = physics.trajectory(generation[i], 0.1)
@@ -30,6 +31,10 @@ def plot_population(generation,key,target):
             y_best = y
             continue
 
+        if(i == 1): #only label 1 gray line
+            plt.plot(x, y,color='gray', linestyle='-', linewidth=1.0,label='other monkeys')
+            continue
+
         if(i == len(generation)//2):#plot later
             x_median = x
             y_median = y
@@ -37,8 +42,8 @@ def plot_population(generation,key,target):
         plt.plot(x, y,color='gray', linestyle='-', linewidth=1.0)
 
     #best and median trajectories
-    plt.plot(x_median,y_median,'r')
-    plt.plot(x_best, y_best,color='g',linewidth=3.0)
+    plt.plot(x_median,y_median,'r',label='median monkey')
+    plt.plot(x_best, y_best,color='g',linewidth=3.0,label='best monkey')
 
     #plot the target and x axis
     plt.axvline(target)
@@ -48,6 +53,7 @@ def plot_population(generation,key,target):
     plt.xlabel("Horizontal Distance (m)")
     plt.ylabel("Height (m)")
     plt.title(f"Generation {key} Trajectories")
+    plt.legend()
 
     #set the default bottom of the figure to be at x=0
     ax = plt.gca()
@@ -60,12 +66,14 @@ def plot_population(generation,key,target):
 
 
 def main():
-    dict = genetic.simulate_generations(100, 250, 500, 50, 0.5, 0.05,0.05)[0]
+    target = 250
+    generations = genetic.simulate_generations(100, 250, 500, 10)[0]
 
-    key = list(dict.keys())[-1]
-    generation = dict[key]
+    average_fit = []
+    for key in generations:
 
-    plot_population(generation,key,250)
+        plot_population(generations[key], key, target)
+
     return
 
 if __name__ == "__main__":
