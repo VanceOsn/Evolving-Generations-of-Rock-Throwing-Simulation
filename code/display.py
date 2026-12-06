@@ -1,17 +1,17 @@
-import sys
-import random
-import math
-import pymunk
-import pygame
 import genetic_algorithm as genetic
 import physics
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Button
 
 
 
 
-def plot_population(generation,key,target, rws=True):
-    plt.figure(figsize=(14, 9))
+def plot_population(generation, key, target, fig, ax, rws=True):
+    ax.clear()
+    plt.sca(ax)
+    for txt in fig.texts:
+        txt.remove()
+
     #variables to track stats during simulation
     dist_sum = 0
     
@@ -23,7 +23,7 @@ def plot_population(generation,key,target, rws=True):
 
     if rws:
         generation = genetic.rws_selection(generation)
-# Starts strictly at y=0 and stops at y=15
+
     for i in range(len(generation)):
         x, y, times = physics.trajectory(generation[i], 0.1)
         dist_sum += generation[i].dist
@@ -66,12 +66,11 @@ def plot_population(generation,key,target, rws=True):
     plt.legend(loc='upper left')
 
     #display stats
-    fig = plt.gcf()
     fig.text(0.08, 0.96,
          
-         f"Best Distance: {best_dist:.4f}   Best Fitness: {generation[0].fitness:.4f}\n"
-         f"Average Distance: {average_dist:.4f}   Average Fitness: {genetic.avg_fitness(generation):.4f}\n"
-         f"Median Distance: {median_dist:.4f}   Median Fitness: {median.fitness:.4f}",
+         f"Best Distance(m): {best_dist:.4f}   Best Fitness: {generation[0].fitness:.4f}\n"
+         f"Average Distance(m): {average_dist:.4f}   Average Fitness: {genetic.avg_fitness(generation):.4f}\n"
+         f"Median Distance(m): {median_dist:.4f}   Median Fitness: {median.fitness:.4f}",
          fontsize=11,
          verticalalignment='top',
          bbox=dict(facecolor='white', alpha=0.8))
@@ -86,19 +85,63 @@ def plot_population(generation,key,target, rws=True):
 
     plt.grid(True)
 
+    
+
+#plot whole simulation
+def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.01, h=1, g=9.81):
+
+    generations = genetic.simulate_generations(
+        size, target, max_gen, max_plateau, dec_best, dec_elite, m,h,g)[0]
+
+    keys = list(generations.keys())
+
+    #plot a figure
+    fig, ax = plt.subplots(figsize=(14, 9))
+    fig.subplots_adjust(top=0.82, bottom=0.15)
+
+    #list for scope problem
+    current = [0]
+
+    def update():
+        key = keys[current[0]]
+
+        plot_population(
+            generations[key],
+            key,
+            target,
+            fig,
+            ax,
+            rws
+        )
+        fig.canvas.draw_idle()
+
+    # Previous button
+    def previous(event):
+        if current[0] > 0:
+            current[0] -= 1
+            update()
+
+    #next button
+    def next(event):
+        if current[0] < len(keys) - 1:
+            current[0] += 1
+            update()
+
+    #button locations
+    ax_previous = fig.add_axes([0.35, 0.04, 0.12, 0.06])
+    ax_next = fig.add_axes([0.53, 0.04, 0.12, 0.06])
+
+    btn_previous = Button(ax_previous, 'Previous')
+    btn_next = Button(ax_next, 'Next')
+
+    #map buttons
+    btn_previous.on_clicked(previous)
+    btn_next.on_clicked(next)
+
+    update()
+
+    # maximize window
     mng = plt.get_current_fig_manager()
     mng.window.state('zoomed')
+
     plt.show()
-
-
-def main():
-    target = 200
-    generations = genetic.simulate_generations(150, target, 500, 15, 0.5, 0.03, 0.03)[0]
-
-    for key in generations:
-        plot_population(generations[key], key, target)
-
-    return
-
-if __name__ == "__main__":
-    main()

@@ -1,8 +1,4 @@
-import sys
-import random
 import math
-import pymunk
-import pygame
 import genetic_algorithm as genetic
 
 
@@ -33,18 +29,3 @@ def trajectory(p1, t_interval, height=1, g=9.81):
     y_positions[-1] = 0
 
     return x_positions, y_positions, times
-
-
-def main():
-    p1 = genetic.gen_individuals(1)[0]
-
-    positions_x, positions_y, times = trajectory(p1,1)
-    for i in range(len(times)):
-        t = times[i]
-        print("x at time:", t, positions_x[i])
-        print("y at time:", t, positions_y[i])
-        print()
-         
-    return
-if __name__ == "__main__":
-        main()

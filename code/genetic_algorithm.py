@@ -1,8 +1,6 @@
-import sys
 import random
 import math
-import pymunk
-import pygame
+
 
 #Individual class, specifies max values of genomes and genome decoding methods
 class Individual: 
@@ -139,7 +137,7 @@ def rws_selection(population, dec_best=0.6):
 
 
 
-def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_elite=0.05, m=0.01, h=1, g=9.81):
+def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.03, h=1, g=9.81):
     individuals = gen_individuals(size)
     current_gen = 0
     plateau = 0
@@ -151,7 +149,7 @@ def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_el
     data = {}
     data[0] = individuals
     
-    while(current_gen < max_gen and plateau < max_plateu):
+    while(current_gen < max_gen and plateau < max_plateau):
         #individuals = sortby_fitness(individuals,target)
         selected = rws_selection(individuals,dec_best)
 
@@ -165,9 +163,8 @@ def simulate_generations(size, target, max_gen, max_plateu, dec_best=0.6, dec_el
             current_best = individuals[0]
         current_gen+=1
         data[current_gen] = individuals
-        print("generation: ",current_gen," best fitness: ", current_best.fitness)
 
-    if(plateau >= max_plateu):
+    if(plateau >= max_plateau):
         print("no improvement for ",plateau," generations")
 
     print("\n-best individual-\nangle: ", get_angle(current_best),"\nspeed: ", get_speed(current_best),
@@ -213,15 +210,3 @@ def avg_fitness(generation):
     for i in generation:
         sums += i.fitness
     return sums / len(generation)
-
-def main():
-    data, best = simulate_generations(100,250,40,10)
-    for gen in data:
-        print("gen: ", gen)
-        print("avg fitness:", avg_fitness(data[gen]))
-
-    print("\n best distance:",best.dist)
-    return
-
-if __name__ == "__main__":
-        main()
