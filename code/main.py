@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
 import display
 
+
+#collect user input and run simulation
 def main():
     default = input("Would you like to use recommended parameters? (y/n): ")
     if default == "y":

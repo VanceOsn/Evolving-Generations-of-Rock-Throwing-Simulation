@@ -6,7 +6,7 @@ from matplotlib.widgets import Button
 
 
 
-def plot_population(generation, key, target, fig, ax, rws=True):
+def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
     ax.clear()
     plt.sca(ax)
     for txt in fig.texts:
@@ -25,7 +25,7 @@ def plot_population(generation, key, target, fig, ax, rws=True):
         generation = genetic.rws_selection(generation)
 
     for i in range(len(generation)):
-        x, y, times = physics.trajectory(generation[i], 0.1)
+        x, y, times = physics.trajectory(generation[i], 0.1, h,g)
         dist_sum += generation[i].dist
 
         if i == 0:#plot later
@@ -111,7 +111,9 @@ def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_e
             target,
             fig,
             ax,
-            rws
+            rws,
+            h,
+            g
         )
         fig.canvas.draw_idle()
 
