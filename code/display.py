@@ -56,7 +56,7 @@ def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
     plt.axvline(best_dist,color='g', linestyle='--',linewidth=1.0,label='best distance')
 
     #plot the target and x axis
-    plt.axvline(target)
+    plt.axvline(target,label='target distance')
     plt.axhline(0,color='black')
 
     #labels
@@ -88,10 +88,9 @@ def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
     
 
 #plot whole simulation
-def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.01, h=1, g=9.81):
-
+def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.03, m=0.03, h=1, g=9.81,uniform=True):
     generations = genetic.simulate_generations(
-        size, target, max_gen, max_plateau, dec_best, dec_elite, m,h,g)[0]
+        size, target, max_gen, max_plateau, dec_best, dec_elite, m,h,g,uniform)[0]
 
     keys = list(generations.keys())
 
@@ -130,8 +129,8 @@ def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_e
             update()
 
     #button locations
-    ax_previous = fig.add_axes([0.35, 0.04, 0.12, 0.06])
-    ax_next = fig.add_axes([0.53, 0.04, 0.12, 0.06])
+    ax_previous = fig.add_axes([0.3, 0.04, 0.12, 0.06])
+    ax_next = fig.add_axes([0.6, 0.04, 0.12, 0.06])
 
     btn_previous = Button(ax_previous, 'Previous')
     btn_next = Button(ax_next, 'Next')

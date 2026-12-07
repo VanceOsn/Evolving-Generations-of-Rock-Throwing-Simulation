@@ -7,10 +7,16 @@ import display
 #collect user input and run simulation
 def main():
     default = input("Would you like to use recommended parameters? (y/n): ")
-    if default == "y":
-        display.plot_simulation(True,150,200,100,15)
-        return
+    uniform = input("do you want uniform cross over one point cross? (y/n): ")
 
+    if uniform == "y":
+            uniform = True
+    else:
+        uniform = False
+
+    if default == "y":
+        display.plot_simulation(True,150,200,100,15,0.6,0.03,0.03,1,9.81,uniform)
+        return
     rws = input("only show selected populations(reduces noise)(y/n): ")
     size = int(input("population size: "))
     target = int(input("target distance: "))
@@ -27,7 +33,9 @@ def main():
     else:
         rws = False
 
-    display.plot_simulation(rws,size,target,max_gen,max_plateau,dec_best,dec_elite,m,h,g)
+    
+
+    display.plot_simulation(rws,size,target,max_gen,max_plateau,dec_best,dec_elite,m,h,g,uniform)
     
 if __name__ == "__main__":
     main()

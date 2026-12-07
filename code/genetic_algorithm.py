@@ -104,11 +104,11 @@ def fitness(p1, target, h=1, g=9.81):
     vx = get_speed(p1) * math.cos(angle)
     vy = get_speed(p1) * math.sin(angle)
     
-    f1 = (vx/g)
-    f2 = (vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
-    dist = f1*f2
+    # f1 = (vx/g)
+    # f2 = (vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
+    # dist = f1*f2
           
-    #dist = (vx / g)(vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
+    dist = (vx / g)*(vy + math.sqrt(math.pow(vy,2) + 2 * g * h))
     p1.dist = dist
     delta = math.fabs(target - dist)
     fitness = 1 / (1 + delta)
@@ -137,7 +137,7 @@ def rws_selection(population, dec_best=0.6):
 
 
 
-def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.03, h=1, g=9.81):
+def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.03, h=1, g=9.81, uniform=True):
     individuals = gen_individuals(size)
     current_gen = 0
     plateau = 0
@@ -153,7 +153,7 @@ def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_e
         #individuals = sortby_fitness(individuals,target)
         selected = rws_selection(individuals,dec_best)
 
-        children = cross_until(selected, size, m, dec_elite)
+        children = cross_until(selected, size, m, dec_elite, uniform)
 
         individuals = sortby_fitness(children,target,h,g)
         #new best?
@@ -164,18 +164,23 @@ def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_e
         current_gen+=1
         data[current_gen] = individuals
 
-    if(plateau >= max_plateau):
-        print("no improvement for ",plateau," generations")
+    # if(plateau >= max_plateau):
+    #     print("no improvement for ",plateau," generations")
 
-    print("\n-best individual-\nangle: ", get_angle(current_best),"\nspeed: ", get_speed(current_best),
-          "\ndistance from target: ", (1/current_best.fitness)-1)
+    # print("\n-best individual-\nangle: ", get_angle(current_best),"\nspeed: ", get_speed(current_best),
+    #       "\ndistance from target: ", (1/current_best.fitness)-1)
     
     return data, current_best
 
 
 
 #population must be sorted or elites will be random
-def cross_until(pop, final_size, m, dec_elite):
+def cross_until(pop, final_size, m, dec_elite, uniform=True):
+    if uniform:
+        cross = random_crossover
+    else:
+        cross = crossover
+    
     paired = set() # p1,p2 and p2,p1 allowed
 
     num_elite = int(len(pop) * dec_elite)
@@ -193,10 +198,10 @@ def cross_until(pop, final_size, m, dec_elite):
             if(reversed(pair) in paired):
                 continue
             
-            child = random_crossover(p2,p1)
+            child = cross(p2,p1)
             pair = p2,p1
         else:
-            child = random_crossover(p1,p2)
+            child = cross(p1,p2)
 
         mutation(child,m)
         new_pop.append(child)
@@ -210,3 +215,26 @@ def avg_fitness(generation):
     for i in generation:
         sums += i.fitness
     return sums / len(generation)
+#TEST CROSS FUNCTIONS
+def test_cross():
+    uni_avg_fit = 0
+    onep_avg_fit = 0
+    uni_avg_best = 0
+    onep_avg_best = 0
+    for i in range(500):
+        uniform = simulate_generations(150,200,100,15,0.6,0.05,0.03,1,9.81,True)[0]
+        one_point = simulate_generations(150,200,100,15,0.6,0.05,0.03,1,9.81,False)[0]
+        key_u=list(uniform.keys())[-1]
+        key_o=list(one_point.keys())[-1]
+
+        uni_avg_best += rws_selection(uniform[key_u])[0].fitness
+        uni_avg_fit = avg_fitness(rws_selection(uniform[key_u]))
+
+        onep_avg_best += rws_selection(one_point[key_o])[0].fitness
+        onep_avg_fit += avg_fitness(rws_selection(one_point[key_o]))
+
+    print("\n\n\n")
+    print("uniform avg_best: ", uni_avg_best/500)
+    print("onep avg_best: ", onep_avg_best/500)
+    print("\nuniform avg_fit: ", uni_avg_fit/500)
+    print("onep_avg_fit: ", onep_avg_fit/500)
