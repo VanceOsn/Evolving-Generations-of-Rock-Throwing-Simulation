@@ -126,7 +126,7 @@ def sortby_fitness(population, target, h=1, g=9.81):
 
 
 
-def rws_selection(population, dec_best=0.6):
+def trunc_selection(population, dec_best=0.6):
     num_best = int(len(population) * dec_best)
     best=[]
     for i in range(num_best):
@@ -151,7 +151,7 @@ def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_e
     
     while(current_gen < max_gen and plateau < max_plateau):
         #individuals = sortby_fitness(individuals,target)
-        selected = rws_selection(individuals,dec_best)
+        selected = trunc_selection(individuals,dec_best)
 
         children = cross_until(selected, size, m, dec_elite, uniform)
 
@@ -227,14 +227,19 @@ def test_cross():
         key_u=list(uniform.keys())[-1]
         key_o=list(one_point.keys())[-1]
 
-        uni_avg_best += rws_selection(uniform[key_u])[0].fitness
-        uni_avg_fit = avg_fitness(rws_selection(uniform[key_u]))
+        uni_avg_best += trunc_selection(uniform[key_u])[0].fitness
+        uni_avg_fit += avg_fitness(trunc_selection(uniform[key_u]))
 
-        onep_avg_best += rws_selection(one_point[key_o])[0].fitness
-        onep_avg_fit += avg_fitness(rws_selection(one_point[key_o]))
+        onep_avg_best += trunc_selection(one_point[key_o])[0].fitness
+        onep_avg_fit += avg_fitness(trunc_selection(one_point[key_o]))
 
     print("\n\n\n")
     print("uniform avg_best: ", uni_avg_best/500)
     print("onep avg_best: ", onep_avg_best/500)
     print("\nuniform avg_fit: ", uni_avg_fit/500)
     print("onep_avg_fit: ", onep_avg_fit/500)
+
+# def main():
+#     test_cross()
+
+# main()

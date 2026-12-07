@@ -6,7 +6,7 @@ from matplotlib.widgets import Button
 
 
 
-def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
+def plot_population(generation, key, target, fig, ax, trunc=True,h=1,g=9.81):
     ax.clear()
     plt.sca(ax)
     for txt in fig.texts:
@@ -21,8 +21,8 @@ def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
     x_median = 0
     y_median = 0
 
-    if rws:
-        generation = genetic.rws_selection(generation)
+    if trunc:
+        generation = genetic.trunc_selection(generation)
 
     for i in range(len(generation)):
         x, y, times = physics.trajectory(generation[i], 0.1, h,g)
@@ -88,7 +88,7 @@ def plot_population(generation, key, target, fig, ax, rws=True,h=1,g=9.81):
     
 
 #plot whole simulation
-def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.03, m=0.03, h=1, g=9.81,uniform=True):
+def plot_simulation(trunc, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.03, m=0.03, h=1, g=9.81,uniform=True):
     generations = genetic.simulate_generations(
         size, target, max_gen, max_plateau, dec_best, dec_elite, m,h,g,uniform)[0]
 
@@ -110,7 +110,7 @@ def plot_simulation(rws, size, target, max_gen, max_plateau, dec_best=0.6, dec_e
             target,
             fig,
             ax,
-            rws,
+            trunc,
             h,
             g
         )

@@ -17,7 +17,7 @@ def main():
     if default == "y":
         display.plot_simulation(True,150,200,100,15,0.6,0.03,0.03,1,9.81,uniform)
         return
-    rws = input("only show selected populations(reduces noise)(y/n): ")
+    trunc = input("only show selected populations(reduces noise)(y/n): ")
     size = int(input("population size: "))
     target = int(input("target distance: "))
     max_gen = int(input("max generation: "))
@@ -28,14 +28,14 @@ def main():
     h = int(input("monkey height(meters): "))
     g = float(input("gravity: "))
 
-    if rws == "y":
-        rws = True
+    if trunc == "y":
+        trunc = True
     else:
-        rws = False
+        trunc = False
 
     
 
-    display.plot_simulation(rws,size,target,max_gen,max_plateau,dec_best,dec_elite,m,h,g,uniform)
+    display.plot_simulation(trunc,size,target,max_gen,max_plateau,dec_best,dec_elite,m,h,g,uniform)
     
 if __name__ == "__main__":
     main()
