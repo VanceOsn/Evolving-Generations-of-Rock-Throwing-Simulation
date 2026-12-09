@@ -83,7 +83,8 @@ def crossover(p1, p2):
 
 
 
-
+#uniform crossover done with random bit masking
+#output: returns a new individual from parents
 def random_crossover(p1,p2):
     mask = random.getrandbits(Individual.num_bits)
     inv_mask = ~mask
@@ -117,6 +118,7 @@ def fitness(p1, target, h=1, g=9.81):
     return fitness
 
 
+#output: list of individuals sorted by fitness, reverse order
 def sortby_fitness(population, target, h=1, g=9.81):
 
     for i in population:
@@ -125,7 +127,8 @@ def sortby_fitness(population, target, h=1, g=9.81):
     return sorted(population, key=lambda Individual: Individual.fitness, reverse=True)
 
 
-
+#selects fit indiviudals by truncating at dec_best threshold
+#output: returns the selected population of individuals
 def trunc_selection(population, dec_best=0.6):
     num_best = int(len(population) * dec_best)
     best=[]
@@ -136,7 +139,10 @@ def trunc_selection(population, dec_best=0.6):
 
 
 
-
+#main genetic algorithm simulation loop.
+#input: uniform-bool, determines if uniform crossover is used(True) or onepoint crossover(False)
+#input descriptions in README.md, 
+#output: dictionary of generations (generation is a list of individuals), and the best individual
 def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.05, m=0.03, h=1, g=9.81, uniform=True):
     individuals = gen_individuals(size)
     current_gen = 0
@@ -175,6 +181,8 @@ def simulate_generations(size, target, max_gen, max_plateau, dec_best=0.6, dec_e
 
 
 #population must be sorted or elites will be random
+#input: pop - list of individuals, final size - the desired size after crossing, m-mutation
+#dec_elite-decimal percent of elite moved to next gen, uniform- t => use uniform cross f => onepoint cross
 def cross_until(pop, final_size, m, dec_elite, uniform=True):
     if uniform:
         cross = random_crossover
@@ -210,11 +218,15 @@ def cross_until(pop, final_size, m, dec_elite, uniform=True):
 
     return new_pop
 
+#calculates the average fitness over a generation
+#input: generation, list of individuals
+#output: average fitness score
 def avg_fitness(generation):
     sums = 0
     for i in generation:
         sums += i.fitness
     return sums / len(generation)
+
 #TEST CROSS FUNCTIONS
 def test_cross():
     uni_avg_fit = 0
@@ -238,8 +250,3 @@ def test_cross():
     print("onep avg_best: ", onep_avg_best/500)
     print("\nuniform avg_fit: ", uni_avg_fit/500)
     print("onep_avg_fit: ", onep_avg_fit/500)
-
-# def main():
-#     test_cross()
-
-# main()

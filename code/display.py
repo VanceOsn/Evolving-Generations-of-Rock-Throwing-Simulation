@@ -5,7 +5,9 @@ from matplotlib.widgets import Button
 
 
 
-
+#plots one generation
+#is wrapped by plot simulation
+#trunc dictates data being selected before plotting, (less noise, cut bottom 40% by default)
 def plot_population(generation, key, target, fig, ax, trunc=True,h=1,g=9.81):
     ax.clear()
     plt.sca(ax)
@@ -88,6 +90,7 @@ def plot_population(generation, key, target, fig, ax, trunc=True,h=1,g=9.81):
     
 
 #plot whole simulation
+#trunc-bool, whether individuals are run through selection prior to plotting.
 def plot_simulation(trunc, size, target, max_gen, max_plateau, dec_best=0.6, dec_elite=0.03, m=0.03, h=1, g=9.81,uniform=True):
     generations = genetic.simulate_generations(
         size, target, max_gen, max_plateau, dec_best, dec_elite, m,h,g,uniform)[0]

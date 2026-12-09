@@ -1,7 +1,9 @@
 import math
 import genetic_algorithm as genetic
 
-
+#calculate projectile position at time t
+#input: p1-individual, t-time
+#position of projectil at t as (x,y)
 def position(p1, t, height=1, g=9.81):
     angle = genetic.get_angle(p1) * (math.pi/180) #convert to rad
     vx = genetic.get_speed(p1) * math.cos(angle)
@@ -11,6 +13,10 @@ def position(p1, t, height=1, g=9.81):
     y = height + (vy * t) - (0.5 * g * (t**2))
     return x,y
 
+
+#calculate the position at every interval t for individual p1s throw
+#input: p1-individual, t_interval-how often a position is recorded
+#output:list of x and y coordinates for p1 throw
 def trajectory(p1, t_interval, height=1, g=9.81):
     t = 0
     y = height
